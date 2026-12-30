@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Register your interest in student programming courses with Next Gen Programming Association.">
+  <title>Student Registration | Next Gen Programming Association</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Next Gen Programming Association home"><img class="brand-logo" src="logo.png" alt=""><span>Next Gen <strong>Programming Association</strong></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="contact.html">Contact</a><a class="nav-cta" href="register.html" aria-current="page">Register <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="page-wrap inner-page">
+    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Student registration</span></div>
+    <section class="form-layout">
+      <div class="form-intro">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> TAKE YOUR FIRST STEP</p>
+        <h1>Let's get<br><span>you started.</span></h1>
+        <p>Tell us a little about yourself and what you'd like to learn. We'll help you find the right starting point.</p>
+        <div class="form-aside"><span aria-hidden="true">✳</span><p><strong>New to coding?</strong><br>You're in the right place. Our learning paths are designed for beginners.</p></div>
+      </div>
+      <form class="registration-form" id="registration-form">
+        <p class="form-kicker">STUDENT INTEREST FORM</p>
+        <label for="student-name">Your name <span>*</span></label>
+        <input id="student-name" name="name" type="text" autocomplete="name" placeholder="e.g. Alex Morgan" required>
+        <label for="student-email">Email address <span>*</span></label>
+        <input id="student-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="student-course">What would you like to learn? <span>*</span></label>
+        <select id="student-course" name="course" required>
+          <option value="" disabled selected>Choose a learning path</option>
+          <option>Python foundations</option>
+          <option>SQL & data basics</option>
+          <option>Both Python and SQL</option>
+          <option>I'm not sure yet</option>
+        </select>
+        <label for="student-level">Your coding experience</label>
+        <select id="student-level" name="experience">
+          <option>I'm completely new</option>
+          <option>I've tried a little</option>
+          <option>I have some experience</option>
+        </select>
+        <button class="button button-primary submit-button" type="submit">Send registration request <span aria-hidden="true">→</span></button>
+        <p class="form-note">This opens your email app with your details ready to send to our team. Your information is not stored on this website.</p>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
+</body>
+</html>
