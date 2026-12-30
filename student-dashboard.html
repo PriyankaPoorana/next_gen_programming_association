@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View your Next Gen Programming Association student account.">
+  <title>My Student Account | Next Gen Programming Association</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="supabase-config.js"></script>
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Next Gen Programming Association home"><img class="brand-logo" src="logo.png" alt=""><span>Next Gen <strong>Programming Association</strong></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="contact.html">Contact</a><a href="login.html">Log in</a><a class="nav-cta" href="register.html">Sign up <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="page-wrap inner-page">
+    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>My account</span></div>
+    <section class="account-panel" id="student-dashboard">
+      <div class="account-heading">
+        <div><p class="eyebrow"><span class="eyebrow-dot"></span> STUDENT ACCOUNT</p><h1>Your profile.</h1><p class="account-email" id="profile-email"></p></div>
+        <button class="button button-outline" id="sign-out-button" type="button">Log out</button>
+      </div>
+      <p class="form-status" data-dashboard-status role="status" aria-live="polite">Loading your account…</p>
+      <dl class="profile-details" id="profile-details" hidden>
+        <div><dt>Name</dt><dd data-profile="full_name"></dd></div>
+        <div><dt>Country</dt><dd data-profile="country"></dd></div>
+        <div><dt>Age</dt><dd data-profile="age"></dd></div>
+        <div><dt>Gender</dt><dd data-profile="gender"></dd></div>
+        <div><dt>School / college / work</dt><dd data-profile="student_status"></dd></div>
+        <div><dt>Programming interests</dt><dd data-profile="programming_languages"></dd></div>
+        <div><dt>WhatsApp</dt><dd data-profile="whatsapp_number"></dd></div>
+      </dl>
+      <p class="form-note">For changes to your profile or account deletion, contact <a href="mailto:jacklinepooranachandran@gmail.com">the association</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="privacy.html">Privacy</a><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Next Gen Programming Association handles student account information.">
+  <title>Privacy Notice | Next Gen Programming Association</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Next Gen Programming Association home"><img class="brand-logo" src="logo.png" alt=""><span>Next Gen <strong>Programming Association</strong></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="contact.html">Contact</a><a href="login.html">Log in</a><a class="nav-cta" href="register.html">Sign up <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="page-wrap inner-page">
+    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Privacy notice</span></div>
+    <article class="privacy-content">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR INFORMATION</p>
+      <h1>Privacy <span>notice.</span></h1>
+      <p>This notice explains what the student account form is designed to collect and where it is stored once the association connects its Supabase project.</p>
+      <h2>Information collected</h2>
+      <p>Student sign-up asks for a name, contact email, country, age, optional gender, school/college/work details, programming interests, and optional WhatsApp number. For students under 18, the form records a parent/guardian-consent declaration. Supabase Auth manages the account email and password; the password is not stored in the student profile table.</p>
+      <h2>Storage and access</h2>
+      <p>After setup, account credentials are managed by Supabase Auth and profile fields are stored in the Supabase <code>student_profiles</code> table. Row-level security is intended to let a signed-in student read only their own profile. Association administrators can manage records through the private Supabase project dashboard. Do not publish a Supabase service-role key in this website.</p>
+      <h2>How information is used</h2>
+      <p>Information is used to manage student accounts, understand course interests, and contact students about association programs. A WhatsApp number is optional.</p>
+      <h2>Consent for students under 18</h2>
+      <p>The current form records a declaration that a parent or legal guardian has consented. This checkbox does not independently verify the guardian's identity or approval. The association should establish an appropriate guardian-verification process before accepting under-18 registrations.</p>
+      <h2>Questions or deletion requests</h2>
+      <p>Contact <a href="mailto:jacklinepooranachandran@gmail.com">jacklinepooranachandran@gmail.com</a> to ask about your information or request account deletion.</p>
+      <p class="form-note">This is a plain-language project notice, not legal advice. Review it for your location and data-protection requirements before collecting real student information.</p>
+    </article>
+  </main>
+  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
+</body>
+</html>

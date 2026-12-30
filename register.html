@@ -3,53 +3,129 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Register your interest in student programming courses with Next Gen Programming Association.">
-  <title>Student Registration | Next Gen Programming Association</title>
+  <meta name="description" content="Create a student account with Next Gen Programming Association.">
+  <title>Student Sign Up | Next Gen Programming Association</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <script src="supabase-config.js"></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Next Gen Programming Association home"><img class="brand-logo" src="logo.png" alt=""><span>Next Gen <strong>Programming Association</strong></span></a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="contact.html">Contact</a><a class="nav-cta" href="register.html" aria-current="page">Register <span aria-hidden="true">↗</span></a>
+      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="contact.html">Contact</a><a href="login.html">Log in</a><a class="nav-cta" href="register.html" aria-current="page">Sign up <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main class="page-wrap inner-page">
-    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Student registration</span></div>
+    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Student sign up</span></div>
     <section class="form-layout">
       <div class="form-intro">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> TAKE YOUR FIRST STEP</p>
-        <h1>Let's get<br><span>you started.</span></h1>
-        <p>Tell us a little about yourself and what you'd like to learn. We'll help you find the right starting point.</p>
-        <div class="form-aside"><span aria-hidden="true">✳</span><p><strong>New to coding?</strong><br>You're in the right place. Our learning paths are designed for beginners.</p></div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> CREATE YOUR STUDENT ACCOUNT</p>
+        <h1>Start learning<br><span>with us.</span></h1>
+        <p>Create an account and tell us what you'd like to learn. Your student profile is private to your account.</p>
+        <div class="form-aside"><span aria-hidden="true">✳</span><p><strong>Students under 18</strong><br>A parent or guardian must review and consent before you sign up.</p></div>
       </div>
-      <form class="registration-form" id="registration-form">
-        <p class="form-kicker">STUDENT INTEREST FORM</p>
-        <label for="student-name">Your name <span>*</span></label>
-        <input id="student-name" name="name" type="text" autocomplete="name" placeholder="e.g. Alex Morgan" required>
-        <label for="student-email">Email address <span>*</span></label>
-        <input id="student-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <label for="student-course">What would you like to learn? <span>*</span></label>
-        <select id="student-course" name="course" required>
-          <option value="" disabled selected>Choose a learning path</option>
-          <option>Python foundations</option>
-          <option>SQL & data basics</option>
-          <option>Both Python and SQL</option>
-          <option>I'm not sure yet</option>
-        </select>
-        <label for="student-level">Your coding experience</label>
-        <select id="student-level" name="experience">
-          <option>I'm completely new</option>
-          <option>I've tried a little</option>
-          <option>I have some experience</option>
-        </select>
-        <button class="button button-primary submit-button" type="submit">Send registration request <span aria-hidden="true">→</span></button>
-        <p class="form-note">This opens your email app with your details ready to send to our team. Your information is not stored on this website.</p>
-        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      <form class="registration-form" id="signup-form">
+        <p class="form-kicker">STUDENT SIGN UP</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="student-name">Full name <span>*</span></label>
+            <input id="student-name" name="full_name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="student-email">Contact email <span>*</span></label>
+            <input id="student-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="student-password">Password <span>*</span></label>
+            <input id="student-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+            <small>Use at least 12 characters.</small>
+          </div>
+          <div class="field">
+            <label for="student-password-confirm">Confirm password <span>*</span></label>
+            <input id="student-password-confirm" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required>
+          </div>
+          <div class="field">
+            <label for="student-country">Country <span>*</span></label>
+            <input id="student-country" name="country" type="text" autocomplete="country-name" required>
+          </div>
+          <div class="field">
+            <label for="student-age">Age <span>*</span></label>
+            <input id="student-age" name="age" type="number" min="5" max="120" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="student-gender">Gender <span class="optional">(optional)</span></label>
+            <select id="student-gender" name="gender">
+              <option value="">Prefer not to say</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="non_binary">Non-binary</option>
+              <option value="self_describe">Another identity</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="student-status">School, college, or work <span>*</span></label>
+            <select id="student-status" name="student_status" required>
+              <option value="">Choose one</option>
+              <option value="school">School student</option>
+              <option value="college">College / university student</option>
+              <option value="working">Working</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field conditional-field" id="school-fields" hidden>
+            <label for="school-standard">School standard / grade <span>*</span></label>
+            <input id="school-standard" name="school_standard" type="text" autocomplete="off">
+          </div>
+          <div class="field conditional-field" id="college-fields" hidden>
+            <label for="college-year">College year <span>*</span></label>
+            <input id="college-year" name="college_year" type="text" autocomplete="off">
+          </div>
+          <div class="field conditional-field" id="occupation-fields" hidden>
+            <label for="student-occupation">Occupation / current role <span>*</span></label>
+            <input id="student-occupation" name="occupation" type="text" autocomplete="organization-title">
+          </div>
+          <div class="field">
+            <label for="student-whatsapp">WhatsApp number <span class="optional">(optional)</span></label>
+            <input id="student-whatsapp" name="whatsapp_number" type="tel" autocomplete="tel" placeholder="+15551234567" pattern="\+[1-9][0-9]{7,14}" title="Use international format, for example +15551234567">
+            <small>Include country code. We’ll use it for course-related contact.</small>
+          </div>
+        </div>
+        <fieldset class="language-options">
+          <legend>Programming languages you're interested in <span>*</span></legend>
+          <div class="checkbox-grid">
+            <label class="check-option"><input type="checkbox" name="programming_languages" value="Python"> Python</label>
+            <label class="check-option"><input type="checkbox" name="programming_languages" value="SQL"> SQL</label>
+            <label class="check-option"><input type="checkbox" name="programming_languages" value="JavaScript"> JavaScript</label>
+            <label class="check-option"><input type="checkbox" name="programming_languages" value="Java"> Java</label>
+            <label class="check-option"><input type="checkbox" name="programming_languages" value="C/C++"> C/C++</label>
+            <label class="check-option"><input id="language-other" type="checkbox" name="programming_languages" value="Other"> Other</label>
+          </div>
+          <div class="field conditional-field" id="other-language-field" hidden>
+            <label for="other-language">Other language <span>*</span></label>
+            <input id="other-language" name="other_language" type="text">
+          </div>
+        </fieldset>
+        <div class="consent-block" id="guardian-consent-block" hidden>
+          <label class="check-option" for="guardian-consent">
+            <input id="guardian-consent" name="guardian_consent" type="checkbox">
+            My parent or legal guardian has reviewed this signup and consents to my account. <span>*</span>
+          </label>
+          <small>This checkbox records your declaration; it does not independently verify guardian consent.</small>
+        </div>
+        <div class="consent-block">
+          <label class="check-option" for="privacy-consent">
+            <input id="privacy-consent" name="privacy_consent" type="checkbox" required>
+            I agree to the <a href="privacy.html">Privacy Notice</a> and use of my details to manage my student account. <span>*</span>
+          </label>
+        </div>
+        <button class="button button-primary submit-button" type="submit">Create student account <span aria-hidden="true">→</span></button>
+        <p class="form-note">Your email is your login. Passwords are managed by Supabase Auth; student profile details are stored in a protected Supabase table. The form will not send data until the project is configured.</p>
+        <p class="form-status" data-auth-status role="status" aria-live="polite"></p>
+        <p class="auth-switch">Already registered? <a href="login.html">Log in</a></p>
       </form>
     </section>
   </main>
-  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
+  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="privacy.html">Privacy</a><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
 </body>
 </html>
