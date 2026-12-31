@@ -23,7 +23,7 @@
       <h2>Information collected</h2>
       <p>Student sign-up asks for a name, contact email, country, age, optional gender, school/college/work details, programming interests, and optional WhatsApp number. For students under 18, the form records a parent/guardian-consent declaration. Supabase Auth manages the account email and password; the password is not stored in the student profile table.</p>
       <h2>Storage and access</h2>
-      <p>After setup, account credentials are managed by Supabase Auth and profile fields are stored in the Supabase <code>student_profiles</code> table. Row-level security is intended to let a signed-in student read only their own profile. Association administrators can manage records through the private Supabase project dashboard. Do not publish a Supabase service-role key in this website.</p>
+      <p>After setup, account credentials are managed by Supabase Auth and profile fields are stored in the Supabase <code>student_profiles</code> table. The signup form requires consent before sending registration information, and the database records the consent time. The browser keeps login tokens in local storage until logout or expiry. Row-level security is intended to let a signed-in student read only their own profile. Association administrators can manage records through the private Supabase project dashboard. Do not publish a Supabase service-role key in this website.</p>
       <h2>How information is used</h2>
       <p>Information is used to manage student accounts, understand course interests, and contact students about association programs. A WhatsApp number is optional.</p>
       <h2>Consent for students under 18</h2>

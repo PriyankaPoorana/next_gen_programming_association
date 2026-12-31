@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Member learning materials and beginner coding practice for Python and SQL.">
+  <title>Learning Platform | Next Gen Programming Association</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="supabase-config.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Next Gen Programming Association home"><img class="brand-logo" src="logo.png" alt=""><span>Next Gen <strong>Programming Association</strong></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="python-syllabus.html">Python</a><a href="sql-syllabus.html">SQL</a><a href="student-dashboard.html">My account</a><a href="login.html">Log in</a>
+    </nav>
+  </header>
+  <main class="page-wrap inner-page" id="learning-platform">
+    <div class="breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Learning platform</span></div>
+    <section class="learning-intro" aria-labelledby="learning-title">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> MEMBER LEARNING PLATFORM</p>
+      <h1 id="learning-title">Learn, practice,<br><span>and keep building.</span></h1>
+      <p>Work through beginner Python and SQL examples that follow the syllabuses. Each lesson includes a short explanation, runnable example, and practice prompt.</p>
+      <p class="form-status" id="learning-status" role="status" aria-live="polite">Checking your account…</p>
+      <div class="learning-gate" id="learning-gate" hidden>
+        <p>Sign in or create a student account to access the learning materials and practice links.</p>
+        <a class="button button-primary" href="login.html">Log in</a>
+        <a class="button button-outline" href="register.html">Create an account</a>
+      </div>
+    </section>
+    <section class="practice-tools" id="practice-tools" aria-labelledby="practice-heading" hidden>
+      <h2 id="practice-heading" class="visually-hidden">Online practice tools</h2>
+      <a href="https://www.programiz.com/python-programming/online-compiler/" target="_blank" rel="noopener noreferrer">Open Python practice IDE <span aria-hidden="true">↗</span></a>
+      <a href="https://sqliteonline.com/" target="_blank" rel="noopener noreferrer">Open SQL practice IDE <span aria-hidden="true">↗</span></a>
+      <p>These are external tools. Avoid entering personal or sensitive information.</p>
+    </section>
+    <section class="learning-lessons" id="learning-lessons" aria-label="Learning lessons" hidden></section>
+  </main>
+  <footer class="site-footer page-wrap"><a class="footer-brand" href="index.html">Next Gen Programming Association</a><span>Start curious. Keep building.</span><a href="privacy.html">Privacy</a><a href="mailto:jacklinepooranachandran@gmail.com">Email us</a></footer>
+</body>
+</html>

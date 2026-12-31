@@ -1,5 +1,3 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
 const config = window.NGPA_SUPABASE_CONFIG || {};
 const configured =
   typeof config.url === "string" &&
@@ -7,9 +5,8 @@ const configured =
   typeof config.publishableKey === "string" &&
   config.publishableKey.length > 0 &&
   !config.publishableKey.includes("YOUR_");
-const supabase = configured
-  ? createClient(config.url, config.publishableKey)
-  : null;
+const supabaseUrl = configured ? config.url.replace(/\/+$/, "") : "";
+const sessionStorageKey = "ngpa-auth-session";
 
 const signupForm = document.querySelector("#signup-form");
 const loginForm = document.querySelector("#login-form");
@@ -28,6 +25,78 @@ function showConfigurationStatus() {
       "error"
     );
   }
+}
+
+async function requestSupabase(path, options) {
+  const headers = {
+    apikey: config.publishableKey,
+    "Content-Type": "application/json"
+  };
+  if (options && options.accessToken) {
+    headers.Authorization = `Bearer ${options.accessToken}`;
+  }
+
+  const response = await fetch(`${supabaseUrl}${path}`, {
+    method: (options && options.method) || "GET",
+    headers,
+    body: options && options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await response.text();
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error(`Supabase returned an unreadable response (${response.status}).`);
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      data && (data.msg || data.message || data.error_description || data.error);
+    throw new Error(message || `Supabase returned HTTP ${response.status}.`);
+  }
+  return data;
+}
+
+function persistSession(session) {
+  if (!session || !session.access_token || !session.refresh_token) {
+    throw new Error("Supabase did not return a complete login session.");
+  }
+  const expiresIn = Number(session.expires_in) || 3600;
+  localStorage.setItem(
+    sessionStorageKey,
+    JSON.stringify({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+      expires_at: Number(session.expires_at) || Math.floor(Date.now() / 1000) + expiresIn,
+      user: session.user || null
+    })
+  );
+}
+
+async function getValidSession() {
+  const saved = localStorage.getItem(sessionStorageKey);
+  if (!saved) return null;
+
+  const session = JSON.parse(saved);
+  if (!session.refresh_token) {
+    throw new Error("The saved login session is incomplete. Please log in again.");
+  }
+
+  if (session.expires_at > Math.floor(Date.now() / 1000) + 60) {
+    return session;
+  }
+
+  const refreshed = await requestSupabase(
+    "/auth/v1/token?grant_type=refresh_token",
+    {
+      method: "POST",
+      body: { refresh_token: session.refresh_token }
+    }
+  );
+  persistSession(refreshed);
+  return JSON.parse(localStorage.getItem(sessionStorageKey));
 }
 
 function setConditionalField(container, input, visible) {
@@ -124,7 +193,7 @@ if (signupForm) {
     updateLanguageValidity();
 
     if (!signupForm.reportValidity()) return;
-    if (!supabase) {
+    if (!configured) {
       showConfigurationStatus();
       return;
     }
@@ -155,21 +224,24 @@ if (signupForm) {
     setStatus("Creating your account…", "info");
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: formData.get("email").trim(),
-        password: formData.get("password"),
-        options: {
-          data: profile,
-          emailRedirectTo: new URL(
-            "student-dashboard.html",
-            window.location.href
-          ).href
+      const redirectTo = new URL(
+        "student-dashboard.html",
+        window.location.href
+      ).href;
+      const data = await requestSupabase(
+        `/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`,
+        {
+          method: "POST",
+          body: {
+            email: formData.get("email").trim(),
+            password: formData.get("password"),
+            data: profile
+          }
         }
-      });
+      );
 
-      if (error) {
-        setStatus(`Signup failed: ${error.message}`, "error");
-      } else if (data.session) {
+      if (data.access_token) {
+        persistSession(data);
         window.location.href = "student-dashboard.html";
       } else {
         setStatus(
@@ -182,8 +254,13 @@ if (signupForm) {
         updateLanguageValidity();
       }
     } catch (error) {
+      const errorMessage = error.message || "Check your connection and try again.";
+      const emailRateLimitReached =
+        /email rate limit exceeded|over_email_send_rate_limit/i.test(errorMessage);
       setStatus(
-        `Signup could not reach Supabase: ${error.message || "Check your connection and try again."}`,
+        emailRateLimitReached
+          ? "Signup email limit reached. Multiple signup emails were sent recently; please try again in about an hour."
+          : `Signup failed: ${errorMessage}`,
         "error"
       );
     } finally {
@@ -197,7 +274,7 @@ if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!loginForm.reportValidity()) return;
-    if (!supabase) {
+    if (!configured) {
       showConfigurationStatus();
       return;
     }
@@ -207,19 +284,21 @@ if (loginForm) {
     setStatus("Signing in…", "info");
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: loginForm.elements.email.value.trim(),
-        password: loginForm.elements.password.value
-      });
-
-      if (error) {
-        setStatus(`Login failed: ${error.message}`, "error");
-      } else {
-        window.location.href = "student-dashboard.html";
-      }
+      const session = await requestSupabase(
+        "/auth/v1/token?grant_type=password",
+        {
+          method: "POST",
+          body: {
+            email: loginForm.elements.email.value.trim(),
+            password: loginForm.elements.password.value
+          }
+        }
+      );
+      persistSession(session);
+      window.location.href = "student-dashboard.html";
     } catch (error) {
       setStatus(
-        `Login could not reach Supabase: ${error.message || "Check your connection and try again."}`,
+        `Login failed: ${error.message || "Check your connection and try again."}`,
         "error"
       );
     } finally {
@@ -233,6 +312,7 @@ if (dashboard) {
   const dashboardStatus = document.querySelector("[data-dashboard-status]");
   const signOutButton = document.querySelector("#sign-out-button");
   const profileDetails = document.querySelector("#profile-details");
+  const learningAccess = document.querySelector("#learning-access");
 
   function setDashboardStatus(message, kind) {
     dashboardStatus.textContent = message;
@@ -245,7 +325,7 @@ if (dashboard) {
   }
 
   async function loadProfile() {
-    if (!supabase) {
+    if (!configured) {
       setDashboardStatus(
         "Supabase is not configured yet. No account data is available.",
         "error"
@@ -255,36 +335,63 @@ if (dashboard) {
 
     setDashboardStatus("Loading your account…", "info");
     try {
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-      if (sessionError) {
-        setDashboardStatus(`Could not load session: ${sessionError.message}`, "error");
-        return;
+      const callback = new URLSearchParams(window.location.hash.slice(1));
+      const callbackError = callback.get("error_description");
+      if (callbackError) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        throw new Error(callbackError);
       }
-      if (!sessionData.session) {
+      const callbackAccessToken = callback.get("access_token");
+      if (callbackAccessToken) {
+        persistSession({
+          access_token: callbackAccessToken,
+          refresh_token: callback.get("refresh_token"),
+          expires_in: callback.get("expires_in"),
+          expires_at: callback.get("expires_at"),
+          user: null
+        });
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+
+      const session = await getValidSession();
+      if (!session) {
         window.location.replace("login.html");
         return;
       }
 
-      const user = sessionData.session.user;
-      const { data: profile, error } = await supabase
-        .from("student_profiles")
-        .select(
-          "full_name,country,age,gender,student_status,school_standard,college_year,occupation,programming_languages,whatsapp_number"
-        )
-        .eq("user_id", user.id)
-        .single();
-
-      if (error) {
-        setDashboardStatus(`Could not load your profile: ${error.message}`, "error");
-        return;
+      const user = session.user || await requestSupabase(
+        "/auth/v1/user",
+        { accessToken: session.access_token }
+      );
+      const search = new URLSearchParams({
+        select: "full_name,country,age,gender,student_status,school_standard,college_year,occupation,programming_languages,whatsapp_number",
+        user_id: `eq.${user.id}`
+      });
+      const profiles = await requestSupabase(
+        `/rest/v1/student_profiles?${search.toString()}`,
+        { accessToken: session.access_token }
+      );
+      const profile = Array.isArray(profiles) ? profiles[0] : null;
+      if (!profile) {
+        throw new Error("No student profile was found for this account.");
       }
 
       document.querySelector("#profile-email").textContent = user.email || "";
       showProfileValue("full_name", profile.full_name);
       showProfileValue("country", profile.country);
       showProfileValue("age", String(profile.age));
-      showProfileValue("gender", profile.gender);
+      showProfileValue(
+        "gender",
+        {
+          male: "Male",
+          female: "Female",
+          other: "Others",
+          woman: "Woman",
+          man: "Man",
+          non_binary: "Non-binary",
+          self_describe: "Another identity"
+        }[profile.gender] || profile.gender
+      );
       showProfileValue(
         "student_status",
         {
@@ -300,6 +407,7 @@ if (dashboard) {
       );
       showProfileValue("whatsapp_number", profile.whatsapp_number);
       profileDetails.hidden = false;
+      learningAccess.hidden = false;
       setDashboardStatus("", "success");
     } catch (error) {
       setDashboardStatus(
@@ -310,21 +418,24 @@ if (dashboard) {
   }
 
   signOutButton.addEventListener("click", async () => {
-    if (!supabase) {
+    if (!configured) {
       setDashboardStatus("Supabase is not configured.", "error");
       return;
     }
     signOutButton.disabled = true;
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        setDashboardStatus(`Could not sign out: ${error.message}`, "error");
-      } else {
-        window.location.href = "login.html";
+      const session = await getValidSession();
+      if (session) {
+        await requestSupabase("/auth/v1/logout", {
+          method: "POST",
+          accessToken: session.access_token
+        });
       }
+      localStorage.removeItem(sessionStorageKey);
+      window.location.href = "login.html";
     } catch (error) {
       setDashboardStatus(
-        `Sign out could not reach Supabase: ${error.message || "Try again."}`,
+        `Sign out failed: ${error.message || "Try again."}`,
         "error"
       );
     } finally {
@@ -333,4 +444,115 @@ if (dashboard) {
   });
 
   loadProfile();
+}
+
+const learningPlatform = document.querySelector("#learning-platform");
+if (learningPlatform) {
+  const learningStatus = document.querySelector("#learning-status");
+  const learningGate = document.querySelector("#learning-gate");
+  const learningLessons = document.querySelector("#learning-lessons");
+  const practiceTools = document.querySelector("#practice-tools");
+
+  function setLearningStatus(message, kind) {
+    learningStatus.textContent = message;
+    learningStatus.dataset.kind = kind;
+  }
+
+  function renderLearningLessons(lessons) {
+    const groups = new Map();
+    for (const lesson of lessons) {
+      if (!groups.has(lesson.course)) {
+        const section = document.createElement("section");
+        section.className = "lesson-course";
+        const heading = document.createElement("h2");
+        heading.textContent = lesson.course === "python" ? "Python" : "SQL";
+        section.append(heading);
+        const grid = document.createElement("div");
+        grid.className = "lesson-grid";
+        section.append(grid);
+        learningLessons.append(section);
+        groups.set(lesson.course, grid);
+      }
+
+      const card = document.createElement("article");
+      card.className = "lesson-card";
+      const module = document.createElement("p");
+      module.className = "eyebrow";
+      module.textContent = `MODULE ${String(lesson.module_number).padStart(2, "0")}`;
+      const title = document.createElement("h3");
+      title.textContent = lesson.title;
+      const summary = document.createElement("p");
+      summary.textContent = lesson.summary;
+      const explanation = document.createElement("p");
+      explanation.className = "lesson-notes";
+      explanation.textContent = lesson.lesson_notes;
+      const codeLabel = document.createElement("h4");
+      codeLabel.textContent = "Example";
+      const code = document.createElement("pre");
+      code.tabIndex = 0;
+      const codeContent = document.createElement("code");
+      codeContent.textContent = lesson.example_code;
+      code.append(codeContent);
+      const exerciseLabel = document.createElement("h4");
+      exerciseLabel.textContent = "Try it";
+      const exercise = document.createElement("p");
+      exercise.textContent = lesson.practice_prompt;
+      card.append(module, title, summary, explanation, codeLabel, code, exerciseLabel, exercise);
+      groups.get(lesson.course).append(card);
+    }
+  }
+
+  async function loadLearningPlatform() {
+    if (!configured) {
+      setLearningStatus(
+        "Supabase is not configured. Learning materials cannot be loaded.",
+        "error"
+      );
+      return;
+    }
+
+    setLearningStatus("Checking your account…", "info");
+    try {
+      const session = await getValidSession();
+      if (!session) {
+        setLearningStatus(
+          "Sign in or create a student account to access lessons and practice tools.",
+          "info"
+        );
+        learningGate.hidden = false;
+        return;
+      }
+
+      const query = new URLSearchParams({
+        select: "slug,course,module_number,title,summary,lesson_notes,example_code,practice_prompt",
+        order: "course.asc,module_number.asc"
+      });
+      const lessons = await requestSupabase(
+        `/rest/v1/learning_lessons?${query.toString()}`,
+        { accessToken: session.access_token }
+      );
+      if (!Array.isArray(lessons)) {
+        throw new Error("Supabase returned an invalid lessons response.");
+      }
+      if (lessons.length === 0) {
+        setLearningStatus(
+          "No lessons are available yet. Run supabase-learning-schema.sql in the Supabase SQL Editor.",
+          "error"
+        );
+        return;
+      }
+
+      renderLearningLessons(lessons);
+      learningLessons.hidden = false;
+      practiceTools.hidden = false;
+      setLearningStatus("", "success");
+    } catch (error) {
+      setLearningStatus(
+        `Could not load learning materials: ${error.message || "Try again."}`,
+        "error"
+      );
+    }
+  }
+
+  loadLearningPlatform();
 }

@@ -7,7 +7,7 @@
   <title>My Student Account | Next Gen Programming Association</title>
   <link rel="stylesheet" href="styles.css">
   <script src="supabase-config.js"></script>
-  <script type="module" src="script.js"></script>
+  <script src="script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -24,6 +24,7 @@
         <button class="button button-outline" id="sign-out-button" type="button">Log out</button>
       </div>
       <p class="form-status" data-dashboard-status role="status" aria-live="polite">Loading your account…</p>
+      <p id="learning-access" hidden><a class="button button-primary" href="learning-platform.html">Open the learning platform <span aria-hidden="true">→</span></a></p>
       <dl class="profile-details" id="profile-details" hidden>
         <div><dt>Name</dt><dd data-profile="full_name"></dd></div>
         <div><dt>Country</dt><dd data-profile="country"></dd></div>

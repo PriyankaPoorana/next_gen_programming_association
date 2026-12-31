@@ -1,7 +1,7 @@
 # Next Gen Programming Association
 
-Static student learning website with Python and SQL syllabuses, student
-signup/login, and a Supabase-backed student profile.
+Static student learning website with public Python and SQL syllabuses,
+Supabase-backed student accounts, and sign-in protected starter lessons.
 
 ## Local preview
 
@@ -12,5 +12,6 @@ From this folder, run `python -m http.server 8000`, then visit
 
 Signup and login require a Supabase project. See
 [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for project configuration and database
-setup. Until the project URL and publishable key are configured, the account
-forms intentionally do not send or store information.
+setup, including the additional SQL migration for member lessons. Until the
+project URL and publishable key are configured, account forms and lesson
+requests do not send or store information.
